@@ -1,4 +1,4 @@
-<!-- Compile con: npx --yes mjml emails/tantra-desde-cero-bienvenida.mjml -o emails/tantra-desde-cero-bienvenida.html --config.minify=true --config.validationLevel=strict -->
+<!-- Compile con: npx --yes mjml emails/tantra-desde-cero-bienvenida.mjml -o emails/tantra-desde-cero-bienvenida.html --config.minify=true --config.validationLevel=strict — Nota: el .txt contiguo (mismo nombre) es la parte de texto plano; mantenerlo sincronizado y pasarlo como `text` al crear el broadcast. -->
 <mjml lang="es">
   <mj-head>
     <mj-title>Tantra desde Cero: te esperamos el sábado 28 de noviembre</mj-title>
