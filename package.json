@@ -29,7 +29,7 @@
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.6",
     "@astrojs/vue": "^7.1.6",
-    "@playform/compress": "^0.2.5",
+    "@playform/compress": "^0.2.6",
     "@primeuix/themes": "^3.1.1",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.5",
