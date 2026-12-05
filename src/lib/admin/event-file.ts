@@ -6,6 +6,7 @@ import {
   formatDateRange,
   formatShortDate,
   isEarlyBirdActive,
+  spotsLeft,
   type EventSummary,
 } from '../format';
 
@@ -17,10 +18,17 @@ export interface EventFile {
   location: string;
   startDate: string;
   endDate: string;
+  // Optional 24h "HH:MM".
+  startTime?: string;
+  endTime?: string;
   earlyBirdPrice?: number;
   earlyBirdDeadline?: string;
   price: number;
   couplePrice?: number;
+  earlyBirdCouplePrice?: number;
+  // Total capacity and how many are already taken.
+  spots?: number;
+  spotsSold?: number;
   currency: string;
   // Omitted when the event uses the default image (events/default.jpg).
   image?: string;
@@ -39,10 +47,15 @@ const KEY_ORDER: (keyof EventFile)[] = [
   'location',
   'startDate',
   'endDate',
+  'startTime',
+  'endTime',
   'earlyBirdPrice',
   'earlyBirdDeadline',
   'price',
   'couplePrice',
+  'earlyBirdCouplePrice',
+  'spots',
+  'spotsSold',
   'currency',
   'image',
   'tags',
@@ -60,6 +73,8 @@ export function emptyEvent(): EventFile {
     location: '',
     startDate: '',
     endDate: '',
+    startTime: '',
+    endTime: '',
     price: 0,
     currency: 'CLP',
     tags: [],
@@ -83,24 +98,24 @@ export function slugify(text: string): string {
 const PRINT_WIDTH = 80;
 
 export function serializeEvent(event: EventFile): string {
-  const entries = KEY_ORDER.filter((key) => event[key] !== undefined).map(
-    (key) => {
-      const value = event[key];
-      const prefix = `  ${JSON.stringify(key)}: `;
-      if (Array.isArray(value)) {
-        const inline = `[${value.map((v) => JSON.stringify(v)).join(', ')}]`;
-        if (
-          value.length === 0 ||
-          prefix.length + inline.length + 1 <= PRINT_WIDTH
-        ) {
-          return prefix + inline;
-        }
-        const items = value.map((v) => `    ${JSON.stringify(v)}`).join(',\n');
-        return `${prefix}[\n${items}\n  ]`;
+  const entries = KEY_ORDER.filter(
+    (key) => event[key] !== undefined && event[key] !== '',
+  ).map((key) => {
+    const value = event[key];
+    const prefix = `  ${JSON.stringify(key)}: `;
+    if (Array.isArray(value)) {
+      const inline = `[${value.map((v) => JSON.stringify(v)).join(', ')}]`;
+      if (
+        value.length === 0 ||
+        prefix.length + inline.length + 1 <= PRINT_WIDTH
+      ) {
+        return prefix + inline;
       }
-      return prefix + JSON.stringify(value);
-    },
-  );
+      const items = value.map((v) => `    ${JSON.stringify(v)}`).join(',\n');
+      return `${prefix}[\n${items}\n  ]`;
+    }
+    return prefix + JSON.stringify(value);
+  });
   return `{\n${entries.join(',\n')}\n}\n`;
 }
 
@@ -123,12 +138,55 @@ export function validateEvent(event: EventFile): EventErrors {
   if (event.startDate && event.endDate && event.endDate < event.startDate) {
     errors.endDate = 'La fecha de término no puede ser antes del inicio.';
   }
+  if (
+    event.startDate === event.endDate &&
+    event.startTime &&
+    event.endTime &&
+    event.endTime < event.startTime
+  ) {
+    errors.endTime = 'La hora de término no puede ser antes del inicio.';
+  }
   if (!(event.price > 0)) errors.price = 'Indica un precio mayor que 0.';
   if (event.couplePrice !== undefined && !(event.couplePrice > 0)) {
     errors.couplePrice = 'El precio por pareja debe ser mayor que 0.';
   }
-  if (event.earlyBirdPrice !== undefined) {
-    if (!(event.earlyBirdPrice > 0 && event.earlyBirdPrice < event.price)) {
+  if (
+    event.earlyBirdCouplePrice !== undefined &&
+    !(
+      event.earlyBirdCouplePrice > 0 &&
+      event.couplePrice !== undefined &&
+      event.earlyBirdCouplePrice < event.couplePrice
+    )
+  ) {
+    errors.earlyBirdCouplePrice =
+      'El precio early bird por pareja debe ser menor que el precio por pareja.';
+  }
+  if (
+    event.spots !== undefined &&
+    !(Number.isInteger(event.spots) && event.spots > 0)
+  ) {
+    errors.spots = 'Los cupos deben ser un número entero mayor que 0.';
+  }
+  if (
+    event.spotsSold !== undefined &&
+    !(Number.isInteger(event.spotsSold) && event.spotsSold >= 0)
+  ) {
+    errors.spotsSold = 'Los cupos vendidos deben ser 0 o más.';
+  } else if (
+    event.spots !== undefined &&
+    event.spotsSold !== undefined &&
+    event.spotsSold > event.spots
+  ) {
+    errors.spotsSold = 'No pueden ser más que los cupos totales.';
+  }
+  if (
+    event.earlyBirdPrice !== undefined ||
+    event.earlyBirdCouplePrice !== undefined
+  ) {
+    if (
+      event.earlyBirdPrice !== undefined &&
+      !(event.earlyBirdPrice > 0 && event.earlyBirdPrice < event.price)
+    ) {
       errors.earlyBirdPrice =
         'El precio early bird debe ser menor que el precio normal.';
     }
@@ -166,6 +224,8 @@ export function toPreviewSummary(
     earlyBirdDeadlineLabel: deadline ? formatShortDate(deadline) : '',
     price: event.price,
     couplePrice: event.couplePrice,
+    earlyBirdCouplePrice: event.earlyBirdCouplePrice,
+    spotsRemaining: spotsLeft(event.spots, event.spotsSold),
     currency: event.currency,
     image: imageUrl,
     imageWidth: 800,

@@ -3,8 +3,10 @@ import {
   formatDateRange,
   formatPrice,
   formatShortDate,
+  formatTimeRange,
   formatBlogDate,
   isEarlyBirdActive,
+  spotsNotice,
 } from './data';
 
 describe('formatDateRange', () => {
@@ -39,6 +41,15 @@ describe('formatPrice', () => {
   });
 });
 
+describe('formatTimeRange', () => {
+  it('formats a range, a lone bound, or nothing', () => {
+    expect(formatTimeRange('10:00', '20:00')).toBe('10:00 – 20:00 hrs');
+    expect(formatTimeRange('10:00')).toBe('Desde las 10:00 hrs');
+    expect(formatTimeRange(undefined, '20:00')).toBe('Hasta las 20:00 hrs');
+    expect(formatTimeRange()).toBeUndefined();
+  });
+});
+
 describe('formatShortDate', () => {
   it('formats a date as day and month only', () => {
     expect(formatShortDate(new Date('2026-09-08'))).toBe('8 de septiembre');
@@ -61,8 +72,29 @@ describe('isEarlyBirdActive', () => {
   });
 
   it('is not active once the deadline has passed', () => {
-    vi.setSystemTime(new Date('2026-06-02'));
+    vi.setSystemTime(new Date('2026-06-03'));
     expect(isEarlyBirdActive(new Date('2026-06-01'))).toBe(false);
     vi.useRealTimers();
+  });
+
+  it.each([
+    ['2026-12-13', '2026-12-14T02:59:00Z', '2026-12-14T03:00:00Z'], // UTC−3
+    ['2026-07-10', '2026-07-11T03:59:00Z', '2026-07-11T04:00:00Z'], // UTC−4
+  ])('deadline %s ends at midnight Chile time', (day, last, first) => {
+    vi.setSystemTime(new Date(last));
+    expect(isEarlyBirdActive(new Date(day))).toBe(true);
+    vi.setSystemTime(new Date(first));
+    expect(isEarlyBirdActive(new Date(day))).toBe(false);
+    vi.useRealTimers();
+  });
+});
+
+describe('spotsNotice', () => {
+  it('only shows at 5 or fewer spots left, and when sold out', () => {
+    expect(spotsNotice(undefined)).toBeUndefined();
+    expect(spotsNotice(14)).toBeUndefined();
+    expect(spotsNotice(6)).toBeUndefined();
+    expect(spotsNotice(5)).toBe('Quedan 5 cupos');
+    expect(spotsNotice(0)).toBe('Cupos agotados');
   });
 });

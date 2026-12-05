@@ -49,3 +49,19 @@ export const EarlyBirdExpired: Story = {
     await expect(canvas.queryByText('$1.130.000')).not.toBeInTheDocument();
   },
 };
+
+export const CouplePriceAndSpots: Story = {
+  args: {
+    event: {
+      ...meta.args!.event,
+      couplePrice: 2500000,
+      earlyBirdCouplePrice: 2100000,
+      spotsRemaining: 3,
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('$2.500.000')).toBeInTheDocument();
+    await expect(canvas.getByText('Quedan 3 cupos')).toBeInTheDocument();
+  },
+};

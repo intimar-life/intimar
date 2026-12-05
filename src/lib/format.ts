@@ -8,6 +8,17 @@
 // date formatting reads them back in UTC, where they were created.
 const UTC = { timeZone: 'UTC' } as const;
 
+// "10:00 – 20:00 hrs" from optional "HH:MM" strings; undefined when neither is set.
+export function formatTimeRange(
+  start?: string,
+  end?: string,
+): string | undefined {
+  if (start && end) return `${start} – ${end} hrs`;
+  if (start) return `Desde las ${start} hrs`;
+  if (end) return `Hasta las ${end} hrs`;
+  return undefined;
+}
+
 export function formatDateRange(start: Date, end: Date): string {
   const sameYear = start.getUTCFullYear() === end.getUTCFullYear();
   const sameMonth = sameYear && start.getUTCMonth() === end.getUTCMonth();
@@ -71,11 +82,46 @@ export function formatBlogDate(date: Date): string {
   }).format(date);
 }
 
+function santiagoOffsetMs(at: number): number {
+  const name = new Intl.DateTimeFormat('en', {
+    timeZone: 'America/Santiago',
+    timeZoneName: 'longOffset',
+  })
+    .formatToParts(at)
+    .find((p) => p.type === 'timeZoneName')!.value; // "GMT-03:00"
+  const [, sign, h, m] = name.match(/([+-])(\d\d):(\d\d)/)!;
+  return (sign === '-' ? -1 : 1) * (Number(h) * 60 + Number(m)) * 60000;
+}
+
 // Early bird pricing stops being valid — and stops being advertised — once
 // its deadline passes, so every early-bird display checks this first rather
 // than trusting the price fields alone.
+// The deadline day is inclusive: it ends at midnight Chile time, not UTC.
 export function isEarlyBirdActive(deadline: Date | undefined): boolean {
-  return deadline !== undefined && deadline.getTime() >= Date.now();
+  if (deadline === undefined) return false;
+  const nextMidnight = deadline.getTime() + 86400000; // as if it were UTC
+  const guess = nextMidnight - santiagoOffsetMs(nextMidnight);
+  return Date.now() < nextMidnight - santiagoOffsetMs(guess);
+}
+
+// Remaining capacity, clamped at 0; undefined when the event has no capacity set.
+export function spotsLeft(spots?: number, sold = 0): number | undefined {
+  return spots === undefined ? undefined : Math.max(0, spots - sold);
+}
+
+export function spotsLabel(remaining?: number): string | undefined {
+  if (remaining === undefined) return undefined;
+  if (remaining === 0) return 'Cupos agotados';
+  return remaining === 1 ? 'Queda 1 cupo' : `Quedan ${remaining} cupos`;
+}
+
+// Only nudge about spots once they're running low.
+export const SPOTS_LEFT_THRESHOLD = 5;
+
+export function spotsNotice(remaining?: number): string | undefined {
+  return remaining !== undefined && remaining <= SPOTS_LEFT_THRESHOLD
+    ? spotsLabel(remaining)
+    : undefined;
 }
 
 // The plain, pre-formatted shape EventCard.vue actually renders. Vue
@@ -94,6 +140,8 @@ export interface EventSummary {
   earlyBirdDeadlineLabel: string;
   price: number;
   couplePrice?: number;
+  earlyBirdCouplePrice?: number;
+  spotsRemaining?: number;
   currency: string;
   image: string;
   imageWidth: number;

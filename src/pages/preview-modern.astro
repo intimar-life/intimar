@@ -1,0 +1,206 @@
+---
+// THROWAWAY preview of modernisation moves 1, 2, 8. Not linked, noindex.
+import Layout from '../layouts/Layout.astro';
+import Tag from '../components/vue/Tag.vue';
+import TeamCard from '../components/TeamCard.astro';
+import Testimonials from '../components/vue/Testimonials.vue';
+import {
+  getFeaturedEvents,
+  getAllTeamMembers,
+  getAllTestimonials,
+  toEventSummary,
+} from '../lib/data';
+import { withBase } from '../lib/site';
+
+const featuredEvents = await Promise.all(
+  (await getFeaturedEvents()).slice(0, 3).map(toEventSummary),
+);
+const team = (await getAllTeamMembers()).slice(0, 4);
+const testimonials = (await getAllTestimonials()).map((t) => t.data);
+const price = (p: number, c: string) =>
+  new Intl.NumberFormat('es-CL', {
+    style: 'currency',
+    currency: c,
+    maximumFractionDigits: 0,
+  }).format(p);
+---
+
+<Layout title="Preview moderno" noindex>
+  <section class="hero-candlelit">
+    <div class="mx-auto flex max-w-4xl flex-col items-center px-6 py-28 text-center sm:py-40">
+      <p class="font-confession text-xs tracking-[0.2em] text-accent-gold uppercase">
+        Retiros de Neotantra y Encuentros Íntimos
+      </p>
+      <h1 class="big-h mt-7 text-hero-fg">
+        Vuelve a tu cuerpo,{' '}
+        <em class="font-allura text-accent-gold not-italic">juntos</em>.
+      </h1>
+      <p class="mx-auto mt-8 max-w-lg text-lg font-light text-hero-fg/80">
+        Intimar guía retiros de neotantra presenciales, con raíces en la
+        presencia y el contacto consciente.
+      </p>
+      <div class="mt-10 flex flex-wrap justify-center gap-4">
+        <a href={withBase('/events')} class="btn btn-solid">
+          <span class="btn-label">Retiros</span>
+          Ver Próximos Retiros
+        </a>
+        <a href={withBase('/team')} class="btn btn-ghost">
+          <span class="btn-label">Equipo</span>
+          Conoce a tus Facilitadores
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-6 py-24">
+    <div class="mb-10 flex items-end justify-between gap-4">
+      <h2 class="big-h big-h-section text-ink-900">Próximos retiros</h2>
+      <a
+        href={withBase('/events')}
+        class="link-wipe shrink-0 text-sm text-ink-700"
+      >
+        Ver todos →
+      </a>
+    </div>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {featuredEvents.map((event) => (
+        <a
+          href={withBase(`/events/${event.id}`)}
+          class="mcard group flex flex-col"
+        >
+          <div class="aspect-4/3 overflow-hidden">
+            <img
+              src={event.image}
+              width={event.imageWidth}
+              height={event.imageHeight}
+              alt={event.title}
+              loading="lazy"
+              class="h-full w-full object-cover"
+            />
+          </div>
+          <div class="flex flex-1 flex-col gap-2 p-5">
+            <div class="flex flex-wrap gap-1.5">
+              {event.tags.slice(0, 3).map((tag) => (
+                <Tag>{tag}</Tag>
+              ))}
+            </div>
+            <h3 class="font-serif text-xl leading-tight text-ink-900">
+              {event.title}
+            </h3>
+            <p class="line-clamp-2 text-sm text-ink-700">{event.summary}</p>
+            <div class="mt-auto flex items-center justify-between pt-3 text-sm text-ink-muted">
+              <span>{event.location}</span>
+              <span class="font-confession text-ink-900">
+                {price(
+                  event.earlyBirdActive ? event.earlyBirdPrice : event.price,
+                  event.currency,
+                )}
+              </span>
+            </div>
+            <p class="text-xs text-ink-muted">{event.startDateLabel}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="border-y border-ink-200/60 bg-ink-100/40 py-4">
+    <Testimonials testimonials={testimonials} client:visible />
+  </section>
+
+  <section class="mx-auto max-w-6xl px-6 py-24">
+    <div class="mb-10 flex items-end justify-between gap-4">
+      <h2 class="big-h big-h-section text-ink-900">Nuestros facilitadores</h2>
+      <a
+        href={withBase('/team')}
+        class="link-wipe shrink-0 text-sm text-ink-700"
+      >
+        Conócelos a todos →
+      </a>
+    </div>
+    <div class="flex flex-wrap justify-center gap-6">
+      {team.map((member, index) => (
+        <div class="w-full max-w-sm sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
+          <TeamCard member={member} index={index} />
+        </div>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<style is:global>
+  /* Move 1: big Fraunces. SOFT/WONK stay as loaded (100/1); opsz 144 is in
+     the loaded range, so large sizes pick up the high-contrast display cut. */
+  .big-h {
+    font-family: var(--font-serif);
+    font-size: clamp(2.75rem, 8vw, 6rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    font-optical-sizing: auto;
+    text-wrap: balance;
+  }
+  .big-h-section {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  /* Move 2: asymmetric radii, hairline border, no shadow, border-colour hover. */
+  .mcard {
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-ink-300);
+    border-radius: 0 2rem 0.25rem 0.25rem;
+    transition: border-color 0.2s;
+  }
+  .mcard:nth-child(even) {
+    border-radius: 0.25rem 0.25rem 2rem 0;
+  }
+  .mcard:hover {
+    border-color: var(--color-terracotta-500);
+  }
+
+  /* Move 8: squarer buttons, Special Elite micro-label, underline wipe. */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    padding: 0.7rem 1.4rem 0.8rem;
+    border-radius: 0.125rem 0.75rem 0.125rem 0.125rem;
+    font-size: 0.95rem;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 1.4rem calc(100% - 0.45rem);
+    background-size: 0 1px;
+    transition: background-size 0.3s ease;
+  }
+  .btn:hover {
+    background-size: calc(100% - 2.8rem) 1px;
+  }
+  .btn-label {
+    font-family: var(--font-confession);
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+  .btn-solid {
+    background-color: var(--color-terracotta-600, #a8451f);
+    color: #fff;
+  }
+  .btn-ghost {
+    border: 1px solid color-mix(in srgb, var(--color-hero-fg) 40%, transparent);
+    color: var(--color-hero-fg);
+  }
+  .link-wipe {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0
+      1px;
+    transition: background-size 0.3s ease;
+  }
+  .link-wipe:hover {
+    background-size: 100% 1px;
+  }
+</style>

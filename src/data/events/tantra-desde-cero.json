@@ -12,6 +12,6 @@
   "image": "../images/events/tantra-desde-cero.jpg",
   "tags": ["tantra", "primera vez", "solo o acompañado"],
   "hostIds": ["fernanda-pinochet", "klaus-hott"],
-  "featured": true,
-  "published": true
+  "featured": false,
+  "published": false
 }

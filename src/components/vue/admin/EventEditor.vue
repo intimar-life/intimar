@@ -55,6 +55,17 @@ const couplePrice = computed({
     else event.couplePrice = Number(value);
   },
 });
+const optionalNumber = (key: 'earlyBirdCouplePrice' | 'spots' | 'spotsSold') =>
+  computed({
+    get: () => event[key] ?? '',
+    set: (value: number | string) => {
+      if (value === '' || value === null) delete event[key];
+      else event[key] = Number(value);
+    },
+  });
+const earlyBirdCouplePrice = optionalNumber('earlyBirdCouplePrice');
+const spots = optionalNumber('spots');
+const spotsSold = optionalNumber('spotsSold');
 const saving = ref(false);
 const failure = ref('');
 // Errors only appear after the first "Enviar" — from then on they update
@@ -79,6 +90,7 @@ watch(hasEarlyBird, (on) => {
   if (!on) {
     delete event.earlyBirdPrice;
     delete event.earlyBirdDeadline;
+    delete event.earlyBirdCouplePrice;
   } else if (event.earlyBirdPrice === undefined) {
     event.earlyBirdPrice = 0;
   }
@@ -228,6 +240,17 @@ const input =
             errors.endDate
           }}</span>
         </label>
+        <label class="text-sm font-medium text-ink-800">
+          Hora de inicio (opcional)
+          <input v-model="event.startTime" :class="input" type="time" />
+        </label>
+        <label class="text-sm font-medium text-ink-800">
+          Hora de término (opcional)
+          <input v-model="event.endTime" :class="input" type="time" />
+          <span v-if="errors.endTime" class="mt-1 block text-xs text-error">{{
+            errors.endTime
+          }}</span>
+        </label>
       </div>
 
       <label class="text-sm font-medium text-ink-800">
@@ -291,6 +314,51 @@ const input =
           >
             {{ errors.earlyBirdDeadline }}
           </span>
+        </label>
+        <label class="text-sm font-medium text-ink-800">
+          Precio early bird por pareja (CLP, opcional)
+          <input
+            v-model="earlyBirdCouplePrice"
+            :class="input"
+            type="number"
+            min="0"
+            step="1000"
+          />
+          <span
+            v-if="errors.earlyBirdCouplePrice"
+            class="mt-1 block text-xs text-error"
+          >
+            {{ errors.earlyBirdCouplePrice }}
+          </span>
+        </label>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <label class="text-sm font-medium text-ink-800">
+          Cupos totales (opcional)
+          <input
+            v-model="spots"
+            :class="input"
+            type="number"
+            min="1"
+            step="1"
+          />
+          <span v-if="errors.spots" class="mt-1 block text-xs text-error">{{
+            errors.spots
+          }}</span>
+        </label>
+        <label class="text-sm font-medium text-ink-800">
+          Cupos vendidos (opcional)
+          <input
+            v-model="spotsSold"
+            :class="input"
+            type="number"
+            min="0"
+            step="1"
+          />
+          <span v-if="errors.spotsSold" class="mt-1 block text-xs text-error">{{
+            errors.spotsSold
+          }}</span>
         </label>
       </div>
 

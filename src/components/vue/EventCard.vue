@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { withBase } from '../../lib/site';
 import Tag from './Tag.vue';
 import type { EventSummary } from '../../lib/data';
+import { spotsNotice } from '../../lib/format';
 
-defineProps<{ event: EventSummary }>();
+const props = defineProps<{ event: EventSummary }>();
+const spotsText = computed(() => spotsNotice(props.event.spotsRemaining));
 
 // Not imported from lib/data.ts: that file's top-level `astro:content`
 // import has no client-side resolution, and this component is nested
@@ -66,7 +69,19 @@ function formatPrice(price: number, currency: string) {
         Early bird hasta el {{ event.earlyBirdDeadlineLabel }}
       </p>
       <p v-if="event.couplePrice" class="text-xs text-ink-muted">
-        {{ formatPrice(event.couplePrice, event.currency) }} por pareja
+        <template v-if="event.earlyBirdActive && event.earlyBirdCouplePrice">
+          {{ formatPrice(event.earlyBirdCouplePrice, event.currency) }}
+          <span class="line-through">{{
+            formatPrice(event.couplePrice, event.currency)
+          }}</span>
+        </template>
+        <template v-else>{{
+          formatPrice(event.couplePrice, event.currency)
+        }}</template>
+        por pareja
+      </p>
+      <p v-if="spotsText" class="text-xs font-medium text-ink-700">
+        {{ spotsText }}
       </p>
       <p class="text-xs text-ink-muted">{{ event.startDateLabel }}</p>
     </div>

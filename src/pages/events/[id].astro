@@ -7,9 +7,12 @@ import {
   getAllEvents,
   getEventHosts,
   formatDateRange,
+  formatTimeRange,
   formatPrice,
   formatShortDate,
   isEarlyBirdActive,
+  spotsNotice,
+  spotsLeft,
 } from '../../lib/data';
 import { WHATSAPP_URL, withBase } from '../../lib/site';
 import Tag from '../../components/vue/Tag.vue';
@@ -29,13 +32,22 @@ const {
   location,
   startDate,
   endDate,
+  startTime,
+  endTime,
   earlyBirdPrice,
   earlyBirdDeadline,
   price,
   couplePrice,
+  earlyBirdCouplePrice,
+  spots,
+  spotsSold,
   currency,
   tags,
 } = event.data;
+const remaining = spotsLeft(spots, spotsSold);
+const spotsText = spotsNotice(remaining);
+const soldOut = remaining === 0;
+const timeRange = formatTimeRange(startTime, endTime);
 const hosts = await getEventHosts(event);
 const image = eventImage(event);
 // Shown only when the event has both early-bird fields and the deadline
@@ -225,37 +237,68 @@ const breadcrumbSchema = {
         {couplePrice !== undefined && (
           <p class="mt-2 text-sm text-ink-700">
             o{' '}
-            <span class="font-medium text-ink-900">
-              {formatPrice(couplePrice, currency)}
-            </span>{' '}
+            {earlyBird && earlyBirdCouplePrice !== undefined ? (
+              <>
+                <span class="font-medium text-ink-900">
+                  {formatPrice(earlyBirdCouplePrice, currency)}
+                </span>{' '}
+                <span class="text-ink-600 line-through">
+                  {formatPrice(couplePrice, currency)}
+                </span>
+              </>
+            ) : (
+              <span class="font-medium text-ink-900">
+                {formatPrice(couplePrice, currency)}
+              </span>
+            )}{' '}
             por pareja
           </p>
         )}
         <dl class="mt-4 space-y-2 text-sm text-ink-700">
-          <div class="flex justify-between">
+          <div class="flex justify-between gap-4">
             <dt>Fechas</dt>
-            <dd>{formatDateRange(startDate, endDate)}</dd>
+            <dd class="text-right">{formatDateRange(startDate, endDate)}</dd>
           </div>
-          <div class="flex justify-between">
+          {timeRange && (
+            <div class="flex justify-between gap-4">
+              <dt>Horario</dt>
+              <dd class="text-right">{timeRange}</dd>
+            </div>
+          )}
+          <div class="flex justify-between gap-4">
             <dt>Ubicación</dt>
-            <dd>{location}</dd>
+            <dd class="text-right">{location}</dd>
           </div>
+          {spotsText && (
+            <div class="flex justify-between gap-4">
+              <dt>Cupos</dt>
+              <dd
+                class={
+                  soldOut ? 'text-right font-medium text-ink-900' : 'text-right'
+                }
+              >
+                {spotsText}
+              </dd>
+            </div>
+          )}
         </dl>
-        <div class="mt-6">
-          {/* Sign-ups go through WhatsApp until there's a messaging system;
+        {!soldOut && (
+          <div class="mt-6">
+            {/* Sign-ups go through WhatsApp until there's a messaging system;
               InterestDialog (the contact-form version) can swap back in then. */}
-          <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-umami-event="inscripcion_whatsapp"
-            data-umami-event-evento={event.id}
-            class="p-button inline-flex! w-fit bg-terracotta-500 text-white transition hover:bg-terracotta-700"
-          >
-            <span class="pi pi-whatsapp" aria-hidden="true" />
-            Quiero Inscribirme
-          </a>
-        </div>
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="inscripcion_whatsapp"
+              data-umami-event-evento={event.id}
+              class="p-button inline-flex! w-fit bg-terracotta-500 text-white transition hover:bg-terracotta-700"
+            >
+              <span class="pi pi-whatsapp" aria-hidden="true" />
+              Quiero Inscribirme
+            </a>
+          </div>
+        )}
       </aside>
     </div>
   </article>

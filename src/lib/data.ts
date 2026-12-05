@@ -7,6 +7,7 @@ import {
   formatDateRange,
   formatShortDate,
   isEarlyBirdActive,
+  spotsLeft,
   type EventSummary,
 } from './format';
 
@@ -146,6 +147,8 @@ export async function toEventSummary(event: EventEntry): Promise<EventSummary> {
       : '',
     price: event.data.price,
     couplePrice: event.data.couplePrice,
+    earlyBirdCouplePrice: event.data.earlyBirdCouplePrice,
+    spotsRemaining: spotsLeft(event.data.spots, event.data.spotsSold),
     currency: event.data.currency,
     image: optimizedImage.src,
     imageWidth: optimizedImage.attributes.width,

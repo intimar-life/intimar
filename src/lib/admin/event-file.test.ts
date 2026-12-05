@@ -87,6 +87,22 @@ describe('validateEvent', () => {
     );
   });
 
+  it('validates early bird couple price and spots', () => {
+    const e = validateEvent({
+      ...valid,
+      couplePrice: 150000,
+      earlyBirdCouplePrice: 150000,
+      spots: 10,
+      spotsSold: 11,
+    });
+    expect(e.earlyBirdCouplePrice).toBeDefined();
+    expect(e.earlyBirdDeadline).toBeDefined();
+    expect(e.spotsSold).toBeDefined();
+    expect(
+      validateEvent({ ...valid, spots: 10, spotsSold: 10 }).spotsSold,
+    ).toBeUndefined();
+  });
+
   it('rejects an end date before the start', () => {
     const errors = validateEvent({ ...valid, endDate: '2026-11-01' });
     expect(errors.endDate).toBeDefined();
