@@ -30,7 +30,7 @@ test('events listing renders real card images, not [object Object]', async ({
 test('event detail page renders content, hosts, and a valid Event schema', async ({
   page,
 }) => {
-  await page.goto('/events/un-portal-al-erotismo-consciente');
+  await page.goto('/events/santos-y-pecadores');
 
   // Sign-up goes to the WhatsApp Business short link (no phone number),
   // and Umami counts each click as an inscription for this event.
@@ -42,11 +42,9 @@ test('event detail page renders content, hosts, and a valid Event schema', async
   );
   await expect(signUp).toHaveAttribute(
     'data-umami-event-evento',
-    'un-portal-al-erotismo-consciente',
+    'santos-y-pecadores',
   );
-  await expect(page.locator('h1')).toHaveText(
-    'Un Portal al Erotismo Consciente',
-  );
+  await expect(page.locator('h1')).toHaveText('Santos y Pecadores');
   await expect(page.getByRole('link', { name: 'Klaus Hott' })).toBeVisible();
 
   const jsonLd = await page
@@ -55,7 +53,7 @@ test('event detail page renders content, hosts, and a valid Event schema', async
     .textContent();
   const data = JSON.parse(jsonLd ?? '{}');
   expect(data['@type']).toBe('Event');
-  expect(data.name).toBe('Un Portal al Erotismo Consciente');
+  expect(data.name).toBe('Santos y Pecadores');
   // One offer per person, plus one per couple when the event has it.
   const offers = [data.offers].flat();
   expect(offers.map((o: { name: string }) => o.name)).toEqual([
