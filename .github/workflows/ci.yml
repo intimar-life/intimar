@@ -37,8 +37,14 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      # Production build: validates the real event data.
       - name: Build
         run: npm run build
+
+      # Fake fixture events (e2e/fixtures/events) so Lighthouse and e2e
+      # don't depend on real, publishable events.
+      - name: Build (test fixtures)
+        run: npm run build:test
 
       - name: Lighthouse (performance + payload size budgets)
         run: npm run lighthouse

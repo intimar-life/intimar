@@ -1,0 +1,13 @@
+{
+  "id": "evento-de-prueba-oculto",
+  "title": "Evento de Prueba Oculto",
+  "summary": "Evento ficticio sin publicar.",
+  "description": "Este evento no existe y no debe construirse.",
+  "location": "Lugar de prueba, Santiago",
+  "startDate": "2099-03-10",
+  "endDate": "2099-03-10",
+  "price": 100000,
+  "currency": "CLP",
+  "hostIds": ["klaus-hott"],
+  "published": false
+}

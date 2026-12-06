@@ -1,0 +1,21 @@
+{
+  "id": "evento-de-prueba-cupos",
+  "title": "Evento de Prueba con Cupos",
+  "summary": "Evento ficticio con precio anticipado y pocos cupos.",
+  "description": "Este evento no existe.\n\nCubre el precio anticipado y el aviso de pocos cupos.",
+  "location": "Lugar de prueba, Santiago",
+  "startDate": "2099-02-10",
+  "endDate": "2099-02-10",
+  "earlyBirdPrice": 80000,
+  "earlyBirdDeadline": "2098-12-01",
+  "price": 100000,
+  "couplePrice": 180000,
+  "earlyBirdCouplePrice": 150000,
+  "spots": 10,
+  "spotsSold": 7,
+  "currency": "CLP",
+  "tags": ["prueba"],
+  "hostIds": ["klaus-hott"],
+  "featured": false,
+  "published": true
+}

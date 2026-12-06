@@ -3,7 +3,7 @@
     "collect": {
       "staticDistDir": "./dist",
       "numberOfRuns": 1,
-      "url": ["/", "/events/", "/events/santos-y-pecadores/", "/team/"],
+      "url": ["/", "/events/", "/events/evento-de-prueba/", "/team/"],
       "settings": {
         "chromeFlags": "--no-sandbox --headless=new"
       }

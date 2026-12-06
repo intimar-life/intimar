@@ -1,0 +1,18 @@
+{
+  "id": "evento-de-prueba",
+  "title": "Evento de Prueba",
+  "summary": "Evento ficticio usado solo por los tests automáticos.",
+  "description": "Este evento no existe.\n\nSolo sirve para que los tests no dependan de los eventos reales.",
+  "location": "Lugar de prueba, Santiago",
+  "startDate": "2099-01-10",
+  "endDate": "2099-01-10",
+  "startTime": "10:00",
+  "endTime": "20:00",
+  "price": 100000,
+  "couplePrice": 180000,
+  "currency": "CLP",
+  "tags": ["prueba"],
+  "hostIds": ["klaus-hott"],
+  "featured": true,
+  "published": true
+}

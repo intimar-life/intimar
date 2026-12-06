@@ -5,8 +5,16 @@ import { z } from 'astro/zod';
 // One JSON file per event (src/data/events/<id>.json) rather than one big
 // array, so the /admin panel can add or edit an event as a single-file
 // change in its pull request.
+// TEST_FIXTURES=1 (npm run build:test) swaps in fake events so e2e and
+// Lighthouse never depend on real, publishable data.
 const events = defineCollection({
-  loader: glob({ pattern: '*.json', base: 'src/data/events' }),
+  loader: glob({
+    pattern: '*.json',
+    base:
+      process.env.TEST_FIXTURES === '1'
+        ? 'e2e/fixtures/events'
+        : 'src/data/events',
+  }),
   schema: ({ image }) =>
     z.object({
       id: z.string(),

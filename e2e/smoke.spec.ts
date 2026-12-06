@@ -30,7 +30,7 @@ test('events listing renders real card images, not [object Object]', async ({
 test('event detail page renders content, hosts, and a valid Event schema', async ({
   page,
 }) => {
-  await page.goto('/events/santos-y-pecadores');
+  await page.goto('/events/evento-de-prueba');
 
   // Sign-up goes to the WhatsApp Business short link (no phone number),
   // and Umami counts each click as an inscription for this event.
@@ -42,9 +42,9 @@ test('event detail page renders content, hosts, and a valid Event schema', async
   );
   await expect(signUp).toHaveAttribute(
     'data-umami-event-evento',
-    'santos-y-pecadores',
+    'evento-de-prueba',
   );
-  await expect(page.locator('h1')).toHaveText('Santos y Pecadores');
+  await expect(page.locator('h1')).toHaveText('Evento de Prueba');
   await expect(page.getByRole('link', { name: 'Klaus Hott' })).toBeVisible();
 
   const jsonLd = await page
@@ -53,7 +53,7 @@ test('event detail page renders content, hosts, and a valid Event schema', async
     .textContent();
   const data = JSON.parse(jsonLd ?? '{}');
   expect(data['@type']).toBe('Event');
-  expect(data.name).toBe('Santos y Pecadores');
+  expect(data.name).toBe('Evento de Prueba');
   // One offer per person, plus one per couple when the event has it.
   const offers = [data.offers].flat();
   expect(offers.map((o: { name: string }) => o.name)).toEqual([
@@ -64,6 +64,16 @@ test('event detail page renders content, hosts, and a valid Event schema', async
     offers.every((o: { price: unknown }) => typeof o.price === 'number'),
   ).toBe(true);
   expect(data.image[0]).toMatch(/^https:\/\//);
+});
+
+test('unpublished events are not built, and few spots show a notice', async ({
+  page,
+}) => {
+  const hidden = await page.goto('/events/evento-de-prueba-oculto');
+  expect(hidden?.status()).toBe(404);
+
+  await page.goto('/events/evento-de-prueba-cupos');
+  await expect(page.getByText('Quedan 3 cupos').first()).toBeVisible();
 });
 
 test('header shows the Blog link only while a post is published', async ({
