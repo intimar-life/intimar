@@ -116,7 +116,7 @@ export function spotsLabel(remaining?: number): string | undefined {
 }
 
 // Only nudge about spots once they're running low.
-export const SPOTS_LEFT_THRESHOLD = 5;
+const SPOTS_LEFT_THRESHOLD = 5;
 
 export function spotsNotice(remaining?: number): string | undefined {
   return remaining !== undefined && remaining <= SPOTS_LEFT_THRESHOLD
