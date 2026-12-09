@@ -1,0 +1,22 @@
+{
+  "id": "el-arte-de-conectar",
+  "title": "El Arte de Conectar",
+  "summary": "Un taller introductorio de intimidad consciente para salir del piloto automático y volver a conectar contigo y con otras personas, a través del cuerpo, la presencia y el consentimiento.",
+  "description": "Un viernes al terminar la semana, te invitamos a salir de la rutina y entrar en un espacio de exploración, juego y descubrimiento. Durante tres horas vamos a experimentar nuevas formas de conectar con nosotros mismos, con otras personas y con el placer de estar vivos.\n\nA través del cuerpo, los sentidos, el movimiento y la conexión, exploraremos qué pasa cuando estamos realmente presentes en lo que vivimos: sentimos y disfrutamos más, nos dejamos sorprender y descubrimos lo extraordinario en las experiencias más simples.\n\nHaremos movimiento y meditación para volver al cuerpo, prácticas de relacionamiento auténtico para mostrarnos tal como somos, juegos de consentimiento para explorar nuestros sí, nuestros no y nuestros límites, el lenguaje de las manos, el viaje de los 3 corazones y círculos de palabra para integrar lo vivido.\n\nTú eliges qué tan profundo vivir cada práctica: puedes participar, observar, decir que sí, decir que no o cambiar de opinión en cualquier momento. No necesitas experiencia previa y puedes venir solo/a o acompañado/a.\n\nViernes 18 de diciembre, de 18:00 a 21:00 hrs, en Las Condes, Santiago.",
+  "location": "Las Condes, Santiago",
+  "startDate": "2026-12-18",
+  "endDate": "2026-12-18",
+  "startTime": "18:00",
+  "endTime": "21:00",
+  "earlyBirdPrice": 30000,
+  "earlyBirdDeadline": "2026-12-13",
+  "price": 35000,
+  "couplePrice": 65000,
+  "earlyBirdCouplePrice": 55000,
+  "currency": "CLP",
+  "image": "../images/events/el-arte-de-conectar-diciembre-2026.png",
+  "tags": ["intimidad consciente", "introductorio", "3 horas"],
+  "hostIds": ["antoine-lacoste", "fernanda-pinochet", "klaus-hott"],
+  "featured": true,
+  "published": true
+}
