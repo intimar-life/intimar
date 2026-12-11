@@ -219,6 +219,6 @@ test('unknown routes render the custom 404 page', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.locator('h1')).toHaveText(/Esta página no existe/);
   await expect(
-    page.getByRole('link', { name: 'Ver Próximos Retiros' }),
+    page.getByRole('link', { name: 'Ver Próximos Eventos' }),
   ).toBeVisible();
 });

@@ -25,7 +25,7 @@ const TantraPreset = definePreset(Aura, {
     // Aura's default light-mode placeholder color ({surface.500}, slate-500)
     // only clears 4.43:1 against our warm brand-50 page background —
     // just under the 4.5:1 AA minimum (surfaced by the events search
-    // input's "Buscar retiros o ubicaciones" placeholder). Darkening it
+    // input's "Buscar eventos o ubicaciones" placeholder). Darkening it
     // one step gives real headroom instead of resting on a fractional
     // pass/fail margin.
     //

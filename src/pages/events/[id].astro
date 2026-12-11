@@ -124,7 +124,7 @@ const breadcrumbSchema = {
     {
       '@type': 'ListItem',
       position: 2,
-      name: 'Retiros',
+      name: 'Eventos',
       item: new URL(withBase('/events'), Astro.site).toString(),
     },
     { '@type': 'ListItem', position: 3, name: title, item: canonicalURL },
@@ -146,7 +146,7 @@ const breadcrumbSchema = {
       href={withBase('/events')}
       class="text-sm text-ink-600 hover:text-ink-900"
     >
-      ← Todos los retiros
+      ← Todos los eventos
     </a>
 
     <div class="mt-4 flex flex-wrap gap-1.5">

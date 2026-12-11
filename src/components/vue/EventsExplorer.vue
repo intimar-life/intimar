@@ -30,8 +30,8 @@ const filteredEvents = computed(() => {
 const searchStatus = computed(() => {
   if (!query.value.trim()) return '';
   const count = filteredEvents.value.length;
-  if (count === 0) return 'Aún no hay retiros que coincidan con tu búsqueda.';
-  return count === 1 ? '1 retiro encontrado.' : `${count} retiros encontrados.`;
+  if (count === 0) return 'Aún no hay eventos que coincidan con tu búsqueda.';
+  return count === 1 ? '1 evento encontrado.' : `${count} eventos encontrados.`;
 });
 </script>
 
@@ -41,8 +41,8 @@ const searchStatus = computed(() => {
       <InputIcon class="pi pi-search" aria-hidden="true" />
       <InputText
         v-model="query"
-        placeholder="Buscar retiros o ubicaciones"
-        aria-label="Buscar retiros o ubicaciones"
+        placeholder="Buscar eventos o ubicaciones"
+        aria-label="Buscar eventos o ubicaciones"
         class="w-full"
       />
       <button
@@ -62,14 +62,14 @@ const searchStatus = computed(() => {
       v-if="filteredEvents.length === 0"
       class="rounded-xl border border-ink-200 bg-surface p-8 text-center text-ink-600"
     >
-      Aún no hay retiros que coincidan con tu búsqueda. Prueba con otra palabra
+      Aún no hay eventos que coincidan con tu búsqueda. Prueba con otra palabra
       clave o ubicación, o
       <button
         type="button"
         class="cursor-pointer underline underline-offset-2"
         @click="query = ''"
       >
-        mira todos nuestros retiros</button
+        mira todos nuestros eventos</button
       >.
     </p>
 

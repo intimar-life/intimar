@@ -79,7 +79,7 @@ export const Empty: Story = {
 export const FilteredBySearch: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const search = canvas.getByPlaceholderText('Buscar retiros o ubicaciones');
+    const search = canvas.getByPlaceholderText('Buscar eventos o ubicaciones');
     await userEvent.type(search, 'sierra');
     await expect(canvas.getByText('Volver al Cuerpo')).toBeInTheDocument();
     await expect(

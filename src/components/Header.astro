@@ -10,7 +10,7 @@ import logoFullDark from '../data/images/site/logo-full.png';
 const hasBlogPosts = (await getAllBlogPosts()).length > 0;
 
 const navLinks = [
-  { href: withBase('/events'), label: 'Retiros' },
+  { href: withBase('/events'), label: 'Eventos' },
   { href: withBase('/team'), label: 'Facilitadores' },
   ...(hasBlogPosts ? [{ href: withBase('/blog'), label: 'Blog' }] : []),
   { href: withBase('/about'), label: 'Nosotros' },
@@ -83,7 +83,7 @@ const navLinks = [
         href={withBase('/events')}
         class="rounded-full bg-terracotta-500 px-5 py-2 text-sm font-medium text-white transition hover:bg-terracotta-700"
       >
-        Ver Retiros
+        Ver Eventos
       </a>
     </div>
 
