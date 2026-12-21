@@ -36,10 +36,6 @@ test('theme toggle switches to dark mode and persists across reload', async ({
 
   await page.click('#theme-toggle');
   await expect(page.locator('html')).toHaveClass(/app-dark/);
-  await expect(page.locator('#theme-toggle')).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
 
   await page.reload();
   await expect(page.locator('html')).toHaveClass(/app-dark/);
@@ -102,3 +98,32 @@ test('theme toggle exposes the Umami event with the destination theme', async ({
   await toggle.click();
   await expect(toggle).toHaveAttribute('data-umami-event-tema', 'claro');
 });
+
+// Rule: both icons are always visible; the current theme's icon is filled.
+// (Once hidden by accident because .pi beat .hidden; now intentional.)
+for (const [name, viewport, menu, id] of [
+  ['desktop', { width: 1200, height: 800 }, false, '#theme-toggle'],
+  ['mobile', { width: 390, height: 800 }, true, '#theme-toggle-mobile'],
+] as const) {
+  test(`${name} theme toggle always shows both icons; current theme is filled`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    if (menu) await page.click('#mobile-menu summary');
+    const sun = page.locator(`${id} [data-theme-icon="light"]`);
+    const moon = page.locator(`${id} [data-theme-icon="dark"]`);
+
+    await expect(sun).toBeVisible();
+    await expect(moon).toBeVisible();
+    await expect(sun).not.toHaveCSS('fill', 'none');
+    await expect(moon).toHaveCSS('fill', 'none');
+
+    await page.click(id);
+    await expect(page.locator('html')).toHaveClass(/app-dark/);
+    await expect(sun).toBeVisible();
+    await expect(moon).toBeVisible();
+    await expect(moon).not.toHaveCSS('fill', 'none');
+    await expect(sun).toHaveCSS('fill', 'none');
+  });
+}

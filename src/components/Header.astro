@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { CONTACT_PAGE_ENABLED, withBase } from '../lib/site';
 import { getAllBlogPosts } from '../lib/data';
+import ThemeToggleIcons from './ThemeToggleIcons.astro';
 import logoFullLight from '../data/images/site/logo-full-light.png';
 import logoFullDark from '../data/images/site/logo-full.png';
 
@@ -63,21 +64,11 @@ const navLinks = [
         id="theme-toggle"
         type="button"
         aria-label="Cambiar tema"
-        aria-pressed="false"
         data-umami-event="cambio_tema"
         data-umami-event-tema="oscuro"
-        class="rounded-md p-2 text-ink-700 transition hover:text-ink-900"
+        class="flex min-h-9 min-w-9 items-center justify-center rounded-md p-2 text-ink-700 transition hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta-500"
       >
-        <span
-          class="pi pi-moon text-lg"
-          data-theme-icon="dark"
-          aria-hidden="true"
-        ></span>
-        <span
-          class="pi pi-sun hidden text-lg"
-          data-theme-icon="light"
-          aria-hidden="true"
-        ></span>
+        <ThemeToggleIcons />
       </button>
       <a
         href={withBase('/events')}
@@ -107,22 +98,12 @@ const navLinks = [
         <button
           id="theme-toggle-mobile"
           type="button"
-          aria-pressed="false"
           data-umami-event="cambio_tema"
           data-umami-event-tema="oscuro"
-          class="flex items-center gap-2 rounded px-3 py-2 text-left text-sm text-ink-700 hover:bg-ink-100"
+          class="flex min-h-11 items-center justify-between gap-2 rounded px-3 py-2 text-left text-sm text-ink-700 hover:bg-ink-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-terracotta-500"
         >
-          <span
-            class="pi pi-moon text-sm"
-            data-theme-icon="dark"
-            aria-hidden="true"
-          ></span>
-          <span
-            class="pi pi-sun hidden text-sm"
-            data-theme-icon="light"
-            aria-hidden="true"
-          ></span>
-          <span data-theme-label>Modo oscuro</span>
+          <span>Cambiar tema</span>
+          <ThemeToggleIcons class="h-4 w-4" />
         </button>
       </nav>
     </details>
@@ -135,22 +116,9 @@ const navLinks = [
         document.getElementById('theme-toggle-mobile'),
       ].filter(Boolean);
 
-      // Icon shows the theme a click switches TO — the same direction the
-      // text label already used ("Modo oscuro" while light, prompting a
-      // switch to dark). Previously the icon showed the *current* theme
-      // (moon while already dark) while the label described the
-      // *destination* ("Modo claro"), pointing opposite ways at a glance.
       function sync() {
         const isDark = document.documentElement.classList.contains('app-dark');
         toggles.forEach(function (toggle) {
-          const sun = toggle.querySelector('[data-theme-icon="light"]');
-          const moon = toggle.querySelector('[data-theme-icon="dark"]');
-          const label = toggle.querySelector('[data-theme-label]');
-          if (sun) sun.classList.toggle('hidden', !isDark);
-          if (moon) moon.classList.toggle('hidden', isDark);
-          if (label) label.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
-          toggle.setAttribute('aria-pressed', String(isDark));
-          // Umami reads this at click time: the theme being switched to.
           toggle.setAttribute(
             'data-umami-event-tema',
             isDark ? 'claro' : 'oscuro',
